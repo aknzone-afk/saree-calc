@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Saree Rate Calculator</title>
+<meta name="theme-color" content="#c2185b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saree Rate">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>html,body{margin:0;height:100%;background:#c2185b;color:#fff;font:600 18px system-ui,sans-serif}
+#m{display:grid;place-items:center;height:100%;text-align:center;padding:24px;box-sizing:border-box}</style>
+</head>
+<body>
+<div id="m">Opening…</div>
+<script>
+(async () => {
+  const m = document.getElementById('m');
+  let k = '';
+  try { k = new URL(location.href).searchParams.get('k') || ''; } catch (e) {}
+  if (!/^[a-f0-9]{32}$/.test(k)) { try { k = localStorage.getItem('saree_calc_key') || ''; } catch (e) { k = ''; } }
+  if (!/^[a-f0-9]{32}$/.test(k)) { m.textContent = 'Open your own calculator link.'; return; }
+  try {
+    const r = await fetch('app.enc?t=' + Date.now(), { cache: 'no-store' });
+    const b = new Uint8Array(await r.arrayBuffer());
+    const kb = new Uint8Array(k.match(/../g).map(h => parseInt(h, 16)));
+    const key = await crypto.subtle.importKey('raw', kb, 'AES-GCM', false, ['decrypt']);
+    const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)));
+    document.open(); document.write(html); document.close();
+  } catch (e) { m.textContent = 'Could not open · check the link or internet, then reload.'; }
+})();
+</script>
+</body>
+</html>
